@@ -4,17 +4,36 @@ import 'package:fardriver/fardriver.dart';
 int _seq = 0;
 String newId() => '${clock.now().microsecondsSinceEpoch.toRadixString(36)}${(_seq++ % 36).toRadixString(36)}';
 
-/// What kind of bike a record describes. Only the nominal voltage is used,
-/// as a sanity check against what the controller itself reports.
+/// What kind of bike a record describes. It decides which ready-made tunes are
+/// put first, and gives a voltage to check the controller against. Limits
+/// never come from here: those are always read from the bike itself.
+///
+/// Only bikes sold with a FarDriver controller belong in this list.
 enum BikeKind {
-  in10('Yozma IN10', 48),
-  in10pro('Yozma IN10 Pro', 60),
+  in10('Yozma IN10', 48, picks: ['pit', 'yard', 'wheelie', 'race']),
+  in10pro('Yozma IN10 Pro', 60, picks: ['pit', 'mx', 'wheelie', 'race']),
+  soleil01('Tuttio Soleil01', 48, picks: ['pit', 'yard', 'hill', 'wheelie']),
+  villain('Heybike Villain', 52, ratingKnown: false, picks: ['pit', 'mx', 'hill', 'wheelie']),
+  xepros('Arctic Leopard XE Pro S', 72, ratingKnown: false, picks: ['half', 'enduro', 'mx', 'sand']),
   other('Other bike', null),
   demo('Demo bike', 48);
 
-  const BikeKind(this.label, this.volts);
+  const BikeKind(this.label, this.volts, {this.ratingKnown = true, this.picks = const []});
   final String label;
+
+  /// Nominal battery voltage.
   final int? volts;
+
+  /// The controller is known to be rated for that same voltage. When it is
+  /// not, a different rating is no sign of a mix-up.
+  final bool ratingKnown;
+
+  /// Preset ids that suit this type of bike, best first. Chosen from what the
+  /// bike is built for, not from riding one.
+  final List<String> picks;
+
+  /// The kinds a rider can choose.
+  static final List<BikeKind> choices = [for (final k in values) if (k != demo) k];
 }
 
 /// Where the settings found on a bike at its first read came from.

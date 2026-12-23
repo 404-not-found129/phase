@@ -53,7 +53,7 @@ class BikeSettingsPage extends StatelessWidget {
                     final k = await showSheet<BikeKind>(
                       context,
                       (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        for (final k in const [BikeKind.in10, BikeKind.in10pro, BikeKind.other])
+                        for (final k in BikeKind.choices)
                           Padding(padding: const EdgeInsets.only(bottom: 8), child: Btn(k.label, onPressed: () => Navigator.pop(context, k))),
                       ]),
                     );

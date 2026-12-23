@@ -13,7 +13,7 @@ class ScanHit {
   /// Looks like a FarDriver dongle or a controller's own model name.
   bool get recognised {
     final n = name.toUpperCase();
-    return n.contains('YUANQU') || n.contains('CONTROL') || n.contains('FARDRIVER') || Nameplate.parse(name) != null;
+    return n.contains('YUANQU') || n.contains('CONTROL') || n.contains('FARDRIVER') || Nameplate.parse(name) != null || RegExp(r'^ND\d{4,6}').hasMatch(n);
   }
 }
 

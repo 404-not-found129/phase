@@ -414,7 +414,7 @@ class AppState extends ChangeNotifier {
 
     final want = b.kind.volts;
     final actual = Nameplate.parse(b.advertisedName)?.volts ?? id.hwVolts.round();
-    if (want != null && !b.demo && (actual - want).abs() > 8) {
+    if (want != null && b.kind.ratingKnown && !b.demo && (actual - want).abs() > 8) {
       connWarning = 'This is a $actual V controller, but a ${b.kind.label} is a $want V bike. '
           'Check you are connected to the right one.';
     }

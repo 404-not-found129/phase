@@ -336,9 +336,9 @@ class _AddBikePageState extends State<AddBikePage> {
   String? _problem;
   bool _showAll = false;
   ScanHit? _picked;
-  BikeKind _kind = BikeKind.in10;
+  BikeKind? _kind;
   Origin? _origin;
-  final _name = TextEditingController(text: BikeKind.in10.label);
+  final _name = TextEditingController();
 
   @override
   void initState() {
@@ -371,11 +371,12 @@ class _AddBikePageState extends State<AddBikePage> {
   }
 
   void _pick(ScanHit h) {
-    final plate = Nameplate.parse(h.name);
+    // Different bikes use the same controller, so its name cannot say which
+    // one this is. The rider does.
     setState(() {
       _picked = h;
-      _kind = plate?.volts == 60 ? BikeKind.in10pro : (plate?.volts == 48 ? BikeKind.in10 : BikeKind.other);
-      _name.text = _kind == BikeKind.other ? 'My bike' : _kind.label;
+      _kind = null;
+      _name.clear();
     });
   }
 
@@ -385,10 +386,10 @@ class _AddBikePageState extends State<AddBikePage> {
     if (picked != null) {
       return SubPage(
         title: 'Add a bike',
-        bottom: Btn.primary('Connect', expand: true, onPressed: () {
-          final name = _name.text.trim().isEmpty ? _kind.label : _name.text.trim();
+        bottom: Btn.primary(_kind == null ? 'Choose your bike to connect' : 'Connect', expand: true, onPressed: _kind == null ? null : () {
+          final name = _name.text.trim().isEmpty ? _kind!.label : _name.text.trim();
           _scan?.cancel();
-          AppScope.read(context).connectNew(picked, name, _kind, origin: _origin ?? Origin.unknown);
+          AppScope.read(context).connectNew(picked, name, _kind!, origin: _origin ?? Origin.unknown);
           Navigator.of(context).pop();
         }),
         children: [
@@ -398,7 +399,7 @@ class _AddBikePageState extends State<AddBikePage> {
             Btn.quiet('Change', dense: true, onPressed: () => setState(() => _picked = null)),
           ])),
           const SectionLabel('Which bike is it?'),
-          for (final k in const [BikeKind.in10, BikeKind.in10pro, BikeKind.other])
+          for (final k in BikeKind.choices)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Panel(
@@ -411,10 +412,15 @@ class _AddBikePageState extends State<AddBikePage> {
                 }),
                 child: Row(children: [
                   Expanded(child: Text(k.label, style: T.strong)),
-                  Text(k.volts == null ? 'Any FarDriver controller' : '${k.volts} V', style: T.small),
+                  Text(k.volts == null ? 'Any with a FarDriver' : '${k.volts} V', style: T.small),
                 ]),
               ),
             ),
+          Text(
+            'Not listed? Choose Other bike. Phase works with any current FarDriver controller, including one fitted as an upgrade. '
+            'It cannot talk to other makes of controller.',
+            style: T.small,
+          ),
           const SectionLabel('Name'),
           TextField(controller: _name, style: T.body, textCapitalization: TextCapitalization.words),
           const SectionLabel('Has it been tuned before?'),
@@ -460,7 +466,7 @@ class _AddBikePageState extends State<AddBikePage> {
           if (known.isEmpty)
             const Panel(
               child: Text(
-                'Nothing yet. Switch the bike on and check the dongle is plugged into the controller\'s 4-pin port. '
+                'Nothing yet. Switch the bike on. If it uses a plug-in dongle, check that is in the controller\'s 4-pin port. '
                 'Close the official app if it is open: only one phone can be connected at a time.',
                 style: T.bodyDim,
               ),

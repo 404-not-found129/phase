@@ -1,11 +1,12 @@
 # Phase
 
-A tuner for FarDriver motor controllers, built around the Yozma IN10 and IN10 Pro.
+A tuner for electric bikes with a FarDriver motor controller: the Yozma IN10 and
+IN10 Pro, Tuttio Soleil01, Heybike Villain, Arctic Leopard XE Pro S, and others.
 It connects through the controller's Bluetooth dongle, shows live data, applies
 ready-made or hand-built tunes as a trial you can ride before saving, and keeps
 backups of everything it touches.
 
-Phase is independent. It is not made or endorsed by FarDriver or Yozma.
+Phase is independent. It is not made or endorsed by FarDriver or by any bike maker.
 
 **[Download the latest version](https://github.com/404-not-found129/phase/releases/latest)**
 for Android 8 or newer. After that, Phase finds new versions by itself.
@@ -49,11 +50,22 @@ the controller's own rating, and top speed past the reference. Picking one of
 them asks which to open, with the risk of each spelled out. Left closed, the
 preset stays inside what the bike already does.
 
-The tunes come in three groups. Starting points: Stock, Learner. For the ride:
-Trail, Street, Three in one, Mud and wet, Long range, Get home. More power:
-Torque, Wheelie, Hill climb, Race, Speed, Max, Overclock. None carries fixed
+The tunes come in three groups. Starting points: Stock, Learner, Half power,
+Backyard. For the ride: Trail, Street, Pit bike, Enduro, Motocross, Three in
+one, Mud and wet, Long range, Get home. More power: Torque, Wheelie, Hill climb,
+Deep sand, Race, Speed, Max, Overclock. The ones that suit your bike come first. None carries fixed
 currents or speeds; each is worked out from the connected bike's own reference
 tune. Overclock is the only one that raises the power curve (field weakening).
+
+### Bikes
+
+The listed bikes are ones sold with a FarDriver controller, going by makers'
+and dealers' own pages. Only a Yozma has been used with Phase so far. Any other
+bike with a current FarDriver controller, including one fitted as an upgrade,
+goes under Other bike. Other makes of controller do not work.
+
+Choosing a bike only changes which tunes are shown first and which voltage is
+expected. Limits always come from the connected controller.
 
 ### Updating the app
 

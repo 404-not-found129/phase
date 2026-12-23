@@ -291,7 +291,7 @@ void main() {
       expect(got('overclock', 'line_current', open), 150);
 
       // The calm ones never exceed the reference, whatever is allowed.
-      for (final id in ['three', 'wet', 'range', 'home']) {
+      for (final id in ['three', 'wet', 'range', 'home', 'half', 'yard', 'pit', 'enduro', 'mx']) {
         for (final f in ['line_current', 'phase_current', 'boost_line', 'boost_phase', 'high_speed', 'mid_speed', 'low_speed']) {
           if (id == 'three' && (f == 'mid_speed' || f == 'low_speed')) continue; // a share of mode 3 instead
           expect(got(id, f, open), lessThanOrEqualTo(was(f)), reason: '$id $f');

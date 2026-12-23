@@ -124,6 +124,8 @@ void main() {
     await h.run(const Duration(milliseconds: 600));
     await h.shot('18-add-bike');
     await h.tapText('SM48V70A_81_CZH;30');
+    await h.tapText('Tuttio Soleil01');
+    await h.shot('29-choose-bike');
     await h.tapText('Connect');
     for (var i = 0; i < 200 && !h.app.connected; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -131,6 +133,9 @@ void main() {
     expect(h.app.connected, isTrue, reason: h.app.connMessage);
     await h.run(const Duration(seconds: 1));
     await h.shot('19-garage-locked');
+    await h.tab('Tune');
+    await h.shot('30-tune-for-this-bike');
+    await h.tab('Garage');
     await h.tapText('Unlock tuning', last: true);
     await h.shot('20-unlock');
     await h.finish();
@@ -151,6 +156,7 @@ void main() {
     await h.run(const Duration(milliseconds: 600));
     await h.tapText(name);
     await h.shot('20b-add-bike-details');
+    await h.tapText('Yozma IN10');
     await h.tapText('Connect');
     for (var i = 0; i < 200 && !h.app.connected; i++) {
       await tester.pump(const Duration(milliseconds: 100));

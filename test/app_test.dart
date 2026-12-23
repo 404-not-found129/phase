@@ -566,7 +566,7 @@ void main() {
     await h.connectDemo();
     final app = h.app;
     app.updateBike((b) => b.limits = b.limits.copyWith(allowFullMotorCurrent: true, allowAboveStockSpeed: true));
-    for (final id in ['wheelie', 'hill', 'race', 'three', 'wet', 'range', 'home']) {
+    for (final id in ['wheelie', 'hill', 'race', 'three', 'wet', 'range', 'home', 'half', 'yard', 'pit', 'enduro', 'mx', 'sand']) {
       app.loadPreset(preset(id));
       expect(app.violations, isEmpty, reason: id);
       ApplyResult? r;
@@ -601,6 +601,47 @@ void main() {
     await h.tapText('Update');
     expect(port.installed, hasLength(1));
     expect(app.updates.problem, 'The update was cancelled.');
+    await h.finish();
+  });
+
+  test('every bike\'s picks are real tunes, listed once', () {
+    final ids = presets.map((p) => p.id).toSet();
+    for (final k in BikeKind.values) {
+      expect(ids.containsAll(k.picks), isTrue, reason: k.label);
+      expect(k.picks.toSet(), hasLength(k.picks.length), reason: k.label);
+    }
+    expect(BikeKind.choices, isNot(contains(BikeKind.demo)));
+    expect(BikeKind.choices.last, BikeKind.other);
+    // A name saved by a newer version must not stop an older one from loading.
+    expect(Bike.fromJson(realBike('x').toJson()..['kind'] = 'something new').kind, BikeKind.other);
+  });
+
+  testWidgets('a Tuttio is added by choosing it, and sees its own tunes first', (tester) async {
+    const name = 'SM48V70A_81_CZH;30';
+    final radio = FakeRadio(hits: [ScanHit('aa', name, -58)]);
+    radio.controllers['aa'] = SimulatedController(advertisedName: name);
+    final h = Harness(tester, radio: radio);
+    await h.start();
+    await h.tapText('Add a bike');
+    await h.tapText(name);
+    // The controller is the same as a Yozma's, so nothing is assumed.
+    expect(find.text('Choose your bike to connect'), findsOneWidget);
+    await h.tapText('Choose your bike to connect');
+    expect(h.app.connecting, isFalse);
+    await h.tapText('Tuttio Soleil01');
+    await h.tapText('No, it is stock');
+    await h.tapText('Connect');
+    for (var i = 0; i < 200 && !h.app.connected; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(h.app.connected, isTrue, reason: h.app.connMessage);
+    expect(h.app.bike!.kind, BikeKind.soleil01);
+    expect(h.app.bike!.name, 'Tuttio Soleil01');
+    expect(h.app.connWarning, isNull);
+    await h.settle();
+    await h.tab('Tune');
+    expect(find.text('PICKED FOR THE TUTTIO SOLEIL01').evaluate().length + find.text('Picked for the Tuttio Soleil01').evaluate().length, 1);
+    expect(find.text('Pit bike'), findsOneWidget);
     await h.finish();
   });
 }

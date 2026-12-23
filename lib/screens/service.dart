@@ -562,7 +562,7 @@ class AboutPage extends StatelessWidget {
             style: T.bodyDim,
           ),
           const SizedBox(height: 10),
-          Text('Phase is independent. It is not made or endorsed by FarDriver or Yozma.', style: T.bodyDim),
+          Text('Phase is independent. It is not made or endorsed by FarDriver or by any bike maker.', style: T.bodyDim),
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
