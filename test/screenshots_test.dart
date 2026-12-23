@@ -206,8 +206,8 @@ void main() {
     await h.tapText('Overclock');
     await h.shot('32-overclock');
     h.app.updateBike((b) => b.limits = b.limits.copyWith(allowFullMotorCurrent: true, allowAboveStockSpeed: true));
-    await h.tapText('Strong');
-    await h.shot('33-overclock-strong');
+    await h.tapText('Medium boost');
+    await h.shot('33-overclock-medium');
     await tester.drag(find.byType(ListView).last, const Offset(0, -900));
     await h.shot('34-overclock-end');
     await h.finish();

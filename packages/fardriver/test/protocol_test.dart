@@ -326,6 +326,12 @@ void main() {
           }
           last = s;
         }
+        // Where there is any room at all, the small step already uses some.
+        final small = oc.level(OverclockLevel.small);
+        for (final p in const [OverclockPart.battery, OverclockPart.motor, OverclockPart.speed]) {
+          final id = Overclock.idOf(p)!;
+          expect(field(id).decode(small[id]!) > b.valueOf(id)!, oc.hasRoom(p), reason: '${bike.toJson()} $p');
+        }
         // Without a battery rating that allows it, battery current never moves.
         if ((bike.batteryContinuousA ?? 0) < 100) expect(last!['line_current'], b.rawOf('line_current'));
         // Without the go-ahead for speed, neither speed nor the curve does.
@@ -337,12 +343,12 @@ void main() {
         expect(ChangeSet.fromDraft(b, oc.level(OverclockLevel.none)).isEmpty, isTrue);
       }
       final open = Overclock(Policy(factory: b, bike: all.last, nameplate: plate));
-      final full = open.level(OverclockLevel.full);
+      final full = open.level(OverclockLevel.big);
       expect(field('line_current').decode(full['line_current']!), 150);
       expect(field('phase_current').decode(full['phase_current']!), b.valueOf('hw_phase_max'));
       // Asking for more than the ceiling by hand gets the ceiling.
       expect(open.at(OverclockPart.motor, 5000)['phase_current'], full['phase_current']);
-      expect(open.levelOf(MemoryImage(ChangeSet.fromDraft(b, full).applyTo(b.words))), OverclockLevel.full);
+      expect(open.levelOf(MemoryImage(ChangeSet.fromDraft(b, full).applyTo(b.words))), OverclockLevel.big);
     });
 
     test('an unusual tune is left alone, a wrong memory map is caught', () {

@@ -15,9 +15,9 @@ enum OverclockPart { battery, motor, speed, curve }
 /// comes in last: it is the part that makes the most heat for what it gives.
 enum OverclockLevel {
   none(0, 0),
-  mild(0.35, 0),
-  strong(0.7, 0.5),
-  full(1, 1);
+  small(1 / 3, 0),
+  medium(2 / 3, 0.5),
+  big(1, 1);
 
   const OverclockLevel(this.share, this.curve);
   final double share;
@@ -93,7 +93,13 @@ class Overclock {
 
   /// All power settings at one of the ready-made steps.
   Map<String, int> level(OverclockLevel l) {
-    double toward(String id) => reference(id) + (ceiling(id) - reference(id)) * l.share;
+    // Rounded up, so that even the small step does something wherever there
+    // is any room at all. The ceiling still holds.
+    double toward(String id) {
+      final base = reference(id), want = base + (ceiling(id) - base) * l.share;
+      return want <= base ? base : (want / _step(id) - 1e-9).ceilToDouble() * _step(id);
+    }
+
     return {
       for (final p in const [OverclockPart.battery, OverclockPart.motor, OverclockPart.speed]) ...at(p, toward(idOf(p)!)),
       ...curve(l.curve),
@@ -111,6 +117,8 @@ class Overclock {
   /// Whether [img] runs any power setting above the reference.
   bool isRaised(MemoryImage img) => fieldIds.any((id) => (img.valueOf(id) ?? 0) > reference(id));
 
+  double _step(String id) => id.endsWith('speed') ? 100 : (policy.rangeFor(field(id))?.step ?? 1);
+
   /// Stores [value], rounded down to the setting's step and kept in range.
   /// Returns what it became.
   double _put(Map<String, int> out, String id, double value) {
@@ -121,7 +129,7 @@ class Overclock {
       out[id] = policy.factory.raw(f)!;
       return base;
     }
-    final step = id.endsWith('speed') ? 100.0 : r.step;
+    final step = _step(id);
     // A ceiling need not fall on a step, and going all the way means reaching it.
     var v = value >= r.max ? r.max : r.clamp((value / step + 1e-9).floorToDouble() * step);
     if (value > base && v < base) v = base;

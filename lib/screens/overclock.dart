@@ -95,6 +95,26 @@ class OverclockPage extends StatelessWidget {
       );
     }
 
+    Widget boost(OverclockLevel l) {
+      final values = oc.level(l), before = oc.level(OverclockLevel.values[l.index - 1]);
+      double v(String id) => values[id] == null ? oc.reference(id) : field(id).decode(values[id]!);
+      final speed = app.speedFor(v('high_speed'));
+      return _Boost(
+        name: switch (l) { OverclockLevel.small => 'Small boost', OverclockLevel.medium => 'Medium boost', _ => 'Big boost' },
+        tagline: switch (l) { OverclockLevel.small => 'A little extra', OverclockLevel.medium => 'Stronger, warmer', _ => 'All it has, hottest' },
+        facts: [
+          '${fmtInt(v('phase_current'))} A motor',
+          '${fmtInt(v('line_current'))} A battery',
+          speed == null ? '${fmtInt(v('high_speed'))} RPM' : '${speed.round()} ${app.speedUnit}',
+        ],
+        // On a bike with next to no room two steps can come out the same.
+        same: values.entries.every((e) => before[e.key] == e.value),
+        selected: level == l,
+        onBike: level == l && oc.levelOf(app.current!) == l,
+        onTap: () => set(values),
+      );
+    }
+
     String speedNote(double rpm) {
       final v = app.speedFor(rpm);
       return v == null ? '' : ' About ${v.round()} ${app.speedUnit}.';
@@ -115,21 +135,17 @@ class OverclockPage extends StatelessWidget {
       children: [
         const SizedBox(height: 14),
         Text('Raises power above ${app.refWord}. Throttle feel, modes and braking stay as they are.', style: T.bodyDim),
-        const SectionLabel('How far', top: 18),
-        Segmented<OverclockLevel>(
-          values: OverclockLevel.values,
-          labels: [app.refName, 'Mild', 'Strong', 'Full'],
-          selected: level,
-          onChanged: (l) => set(oc.level(l)),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          moreMotor || moreSpeed || moreBattery
-              ? 'Each step uses part of the room this bike has. Unlock a limit below to give it more.'
-              : 'Each step uses part of the room this bike has.',
-          style: T.small.copyWith(color: C.faint),
-        ),
-        const SectionLabel('What it raises', top: 20),
+        const SectionLabel('Pick a boost', top: 18),
+        for (final l in const [OverclockLevel.small, OverclockLevel.medium, OverclockLevel.big])
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: boost(l)),
+        if (moreMotor || moreSpeed || moreBattery)
+          Text('Unlock a limit below and all three get stronger.', style: T.small.copyWith(color: C.faint)),
+        if (level != OverclockLevel.none)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Btn('Back to ${app.refWord}', onPressed: () => set(oc.level(OverclockLevel.none))),
+          ),
+        const SectionLabel('Fine-tune it', top: 20),
         slider(
           OverclockPart.motor,
           title: 'Motor current',
@@ -187,7 +203,7 @@ class OverclockPage extends StatelessWidget {
               return const Notice(
                 kind: NoticeKind.warn,
                 title: 'No motor temperature reading',
-                body: 'The controller cannot tell when this motor is too hot, so it may not protect it. Stay on Mild, keep runs short and feel the motor between them.',
+                body: 'The controller cannot tell when this motor is too hot, so it may not protect it. Stay on Small boost, keep runs short and feel the motor between them.',
               );
             }
             return Notice(
@@ -195,7 +211,7 @@ class OverclockPage extends StatelessWidget {
               title: 'Heat is the limit',
               body: '${t?.motorTempC == null ? '' : 'The motor is at ${fmtNum(t!.motorTempC!, 0)} °C now. '}'
                   '${limit == null || limit <= 0 ? '' : 'The controller cuts power back at ${fmtNum(limit, 0)} °C, and Phase never changes that. '}'
-                  'Go up one step at a time, keep runs short, and check the temperature after each.',
+                  'Start with Small boost, go up one at a time, keep runs short, and check the temperature after each.',
             );
           },
         ),
@@ -212,6 +228,42 @@ class OverclockPage extends StatelessWidget {
     final pct = ((now / ref - 1) * 100).round();
     return pct == 0 ? '' : '${pct > 0 ? '+' : '−'}${pct.abs()}%';
   }
+}
+
+class _Boost extends StatelessWidget {
+  const _Boost({required this.name, required this.tagline, required this.facts, required this.same, required this.selected, required this.onBike, required this.onTap});
+  final String name, tagline;
+  final List<String> facts;
+  final bool same, selected, onBike;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+        opacity: same ? 0.5 : 1,
+        child: Panel(
+          border: selected ? C.accent : C.line,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          onTap: same ? null : onTap,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text(name, style: T.heading.copyWith(fontSize: 18)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(tagline, style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              if (onBike) const Tag('On the bike', color: C.ok) else if (selected) const Tag('Selected', color: C.accent),
+            ]),
+            const SizedBox(height: 10),
+            if (same)
+              Text('No extra room for this one yet', style: T.small.copyWith(fontSize: 13.5))
+            else
+              Row(children: [
+                for (var i = 0; i < facts.length; i++) ...[
+                  if (i > 0) Container(width: 1, height: 12, color: C.line, margin: const EdgeInsets.symmetric(horizontal: 10)),
+                  Text(facts[i], style: T.small.copyWith(fontSize: 13.5)),
+                ],
+              ]),
+          ]),
+        ),
+      );
 }
 
 class _Part extends StatelessWidget {
@@ -266,7 +318,7 @@ class OverclockCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Overclock', style: T.heading.copyWith(fontSize: 18)),
             const SizedBox(height: 4),
-            Text('More power, as mild or strong as you like', style: T.small),
+            Text('Small, medium or big boost', style: T.small),
           ]),
         ),
         const SizedBox(width: 8),

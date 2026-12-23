@@ -662,11 +662,19 @@ void main() {
 
     await h.tab('Tune');
     await h.tapText('Overclock');
-    await h.tapText('Full');
+    await h.tapText('Big boost');
     expect(drafted('phase_current'), 160, reason: 'boost level: the controller rating is still locked');
     expect(drafted('line_current'), 60, reason: 'the battery rating');
     expect(drafted('high_speed'), 4300);
     expect(app.draftLabel, 'Overclock');
+
+    // Three boosts, each more than the last.
+    double at(OverclockLevel l, String id) => field(id).decode(Overclock(app.policy!).level(l)[id]!);
+    for (final id in ['phase_current', 'line_current']) {
+      expect(at(OverclockLevel.small, id), greaterThan(at(OverclockLevel.none, id)));
+      expect(at(OverclockLevel.medium, id), greaterThan(at(OverclockLevel.small, id)));
+      expect(at(OverclockLevel.big, id), greaterThan(at(OverclockLevel.medium, id)));
+    }
 
     // Saying no lifts nothing; saying yes makes the chosen step use the room.
     await h.tapText('Unlock up to 180 A');
@@ -683,9 +691,9 @@ void main() {
     expect(app.violations, isEmpty);
 
     await h.top();
-    await h.tapText('Mild');
+    await h.tapText('Small boost');
     expect(drafted('phase_current'), inExclusiveRange(150, 180));
-    await h.tapText('Full');
+    await h.tapText('Big boost');
     expect(app.pending.changes.map((c) => c.field.id).toSet().difference(Overclock.fieldIds), isEmpty);
     r = null;
     unawaited(app.applyDraft().then((x) => r = x));
@@ -694,7 +702,7 @@ void main() {
     expect(app.current!.valueOf('phase_current'), 180);
     expect(app.current!.valueOf('throttle_accel'), 40);
     await h.top();
-    await h.tapText('Stock');
+    await h.tapText('Back to stock');
     expect(drafted('phase_current'), 150);
     expect(drafted('throttle_accel'), 40);
     await h.finish();

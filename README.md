@@ -58,8 +58,8 @@ currents or speeds; each is worked out from the connected bike's own reference
 tune. Overclock is the only one that raises the power curve (field weakening).
 
 The Overclock screen, at the top of the Tune tab, raises only the power settings
-and leaves the rest of the tune alone. Mild, Strong and Full use a share of the
-room the bike has; motor current, battery current, top speed and the power curve
+and leaves the rest of the tune alone. Small, Medium and Big boost use a
+third, two thirds and all of the room the bike has; motor current, battery current, top speed and the power curve
 can also be set one by one. The same limits apply as everywhere else, and the
 controller's temperature protection is never changed.
 

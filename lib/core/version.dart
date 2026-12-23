@@ -1,6 +1,6 @@
 /// The version of this build. A test holds it equal to pubspec.yaml.
-const String appVersion = '1.3.0';
-const int appBuild = 6;
+const String appVersion = '1.3.1';
+const int appBuild = 7;
 const String appPackage = 'app.phasetuner';
 
 /// Where this build looks for updates unless the rider sets another address.
