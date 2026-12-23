@@ -29,7 +29,7 @@ grep -q "appVersion = '$version'" lib/core/version.dart && grep -q "appBuild = $
 work=$(mktemp -d /tmp/phase-build.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 tar -c --exclude=./build --exclude=./dist --exclude=./.dart_tool --exclude=./android/.gradle \
-    --exclude=./ios --exclude=./screenshots --exclude=./test . | tar -x -C "$work"
+    --exclude=./ios --exclude=./screenshots --exclude=./test --exclude=./firmware . | tar -x -C "$work"
 (cd "$work" && flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=UPDATE_FEED="${UPDATE_FEED:-}")
 apk=$work/build/app/outputs/flutter-apk/app-release.apk
 

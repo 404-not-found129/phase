@@ -77,6 +77,10 @@ Phase tunes the settings of the controller's own firmware. It does not contain
 replacement firmware: no source or open replacement for these controllers is
 known to exist, and the update handshake is unconfirmed on real hardware.
 
+`firmware/` holds an experimental motor-control program written from scratch. It
+runs only against a simulated bike and cannot be built for a real controller. It
+is not part of the app.
+
 ### The "settings read sensibly" check
 
 It looks for signs that Phase is reading the controller's memory wrongly:
@@ -129,6 +133,7 @@ page. The iOS folder is generated but has never been built.
     lib/core/             app state, storage, Bluetooth, models
     lib/screens/          Garage, Live, Tune, Profiles, Service and their sub-pages
     lib/theme.dart        colours and type
+    firmware/             experimental motor control, simulation only
     screenshots/          every main screen, rendered by the tests
 
 Data lives as JSON files in the app's documents folder. Profiles are shared as
