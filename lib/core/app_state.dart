@@ -835,11 +835,11 @@ class AppState extends ChangeNotifier {
 
   void setDraftValue(String id, double value) => setDraft(id, field(id).encode(value));
 
-  void setDraftMany(Map<String, int> values) {
+  void setDraftMany(Map<String, int> values, {String? label}) {
     if (current == null) return;
     draft.addAll(values);
     keepDraftConsistent(draft, current!);
-    draftLabel = null;
+    draftLabel = label;
     draftNotes = const [];
     _pruneDraft();
     notifyListeners();

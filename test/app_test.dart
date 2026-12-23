@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:fardriver/fardriver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phase_tuner/core/app_state.dart';
+import 'package:phase_tuner/core/format.dart';
 import 'package:phase_tuner/core/models.dart';
 import 'package:phase_tuner/core/radio.dart';
 import 'package:phase_tuner/core/updates.dart';
@@ -540,6 +541,7 @@ void main() {
 
     await h.tab('Tune');
     await h.tapText('Overclock');
+    await h.tapText('Load the Overclock tune');
     expect(find.text('How far should Overclock go?'), findsOneWidget);
     expect(find.textContaining('raising the power curve pushes it harder'), findsOneWidget);
     await h.tapText('Cancel');
@@ -642,6 +644,59 @@ void main() {
     await h.tab('Tune');
     expect(find.text('PICKED FOR THE TUTTIO SOLEIL01').evaluate().length + find.text('Picked for the Tuttio Soleil01').evaluate().length, 1);
     expect(find.text('Pit bike'), findsOneWidget);
+    await h.finish();
+  });
+
+  testWidgets('the overclock screen raises power and nothing else', (tester) async {
+    final h = Harness(tester);
+    await h.start();
+    await h.connectDemo();
+    final app = h.app;
+    double drafted(String id) => app.valueNow(id);
+    // A throttle set by hand must survive.
+    app.setDraftValue('throttle_accel', 40);
+    ApplyResult? r;
+    unawaited(app.applyDraft().then((x) => r = x));
+    await h.run(const Duration(seconds: 20));
+    expect(r?.outcome, ApplyOutcome.applied, reason: r?.message);
+
+    await h.tab('Tune');
+    await h.tapText('Overclock');
+    await h.tapText('Full');
+    expect(drafted('phase_current'), 160, reason: 'boost level: the controller rating is still locked');
+    expect(drafted('line_current'), 60, reason: 'the battery rating');
+    expect(drafted('high_speed'), 4300);
+    expect(app.draftLabel, 'Overclock');
+
+    // Saying no lifts nothing; saying yes makes the chosen step use the room.
+    await h.tapText('Unlock up to 180 A');
+    await h.tapText('Cancel');
+    expect(app.bike!.limits.allowFullMotorCurrent, isFalse);
+    expect(drafted('phase_current'), 160);
+    await h.tapText('Unlock up to 180 A');
+    await h.tapText('Allow');
+    expect(drafted('phase_current'), 180);
+    await h.tapText('Unlock up to ${fmtInt(5000)} RPM');
+    expect(find.textContaining('raising the power curve pushes it harder'), findsOneWidget);
+    await h.tapText('Allow');
+    expect(drafted('high_speed'), 5000);
+    expect(app.violations, isEmpty);
+
+    await h.top();
+    await h.tapText('Mild');
+    expect(drafted('phase_current'), inExclusiveRange(150, 180));
+    await h.tapText('Full');
+    expect(app.pending.changes.map((c) => c.field.id).toSet().difference(Overclock.fieldIds), isEmpty);
+    r = null;
+    unawaited(app.applyDraft().then((x) => r = x));
+    await h.run(const Duration(seconds: 90));
+    expect(r?.outcome, ApplyOutcome.applied, reason: r?.message);
+    expect(app.current!.valueOf('phase_current'), 180);
+    expect(app.current!.valueOf('throttle_accel'), 40);
+    await h.top();
+    await h.tapText('Stock');
+    expect(drafted('phase_current'), 150);
+    expect(drafted('throttle_accel'), 40);
     await h.finish();
   });
 }

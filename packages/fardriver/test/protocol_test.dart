@@ -301,6 +301,50 @@ void main() {
       expect(got('three', 'mid_speed', shut), lessThan(got('three', 'high_speed', shut)));
     });
 
+    test('overclock steps climb, stay in bounds and touch only power', () {
+      const plate = Nameplate(72, 150);
+      const all = [
+        BikeLimits(),
+        BikeLimits(allowFullMotorCurrent: true),
+        BikeLimits(allowAboveStockSpeed: true),
+        BikeLimits(batteryContinuousA: 1),
+        BikeLimits(batteryContinuousA: 500, allowAboveStockSpeed: true, allowFullMotorCurrent: true),
+      ];
+      for (final bike in all) {
+        final pol = Policy(factory: b, bike: bike, nameplate: plate);
+        final oc = Overclock(pol);
+        Map<String, int>? last;
+        for (final l in OverclockLevel.values) {
+          final s = oc.level(l);
+          expect(s.keys.toSet().difference(Overclock.fieldIds), isEmpty);
+          final words = ChangeSet.fromDraft(b, s).applyTo(b.words);
+          expect(pol.violations(words, current: b), isEmpty, reason: '${bike.toJson()} $l');
+          for (final e in s.entries) {
+            final v = field(e.key).decode(e.value);
+            expect(v, greaterThanOrEqualTo(b.valueOf(e.key)!), reason: '$l ${e.key}');
+            if (last != null) expect(v, greaterThanOrEqualTo(field(e.key).decode(last[e.key]!)), reason: '$l ${e.key}');
+          }
+          last = s;
+        }
+        // Without a battery rating that allows it, battery current never moves.
+        if ((bike.batteryContinuousA ?? 0) < 100) expect(last!['line_current'], b.rawOf('line_current'));
+        // Without the go-ahead for speed, neither speed nor the curve does.
+        if (!bike.allowAboveStockSpeed) {
+          for (final id in ['high_speed', for (final r in curveRpms) powerCurveId(r)]) {
+            if (last!.containsKey(id)) expect(last[id], b.rawOf(id), reason: id);
+          }
+        }
+        expect(ChangeSet.fromDraft(b, oc.level(OverclockLevel.none)).isEmpty, isTrue);
+      }
+      final open = Overclock(Policy(factory: b, bike: all.last, nameplate: plate));
+      final full = open.level(OverclockLevel.full);
+      expect(field('line_current').decode(full['line_current']!), 150);
+      expect(field('phase_current').decode(full['phase_current']!), b.valueOf('hw_phase_max'));
+      // Asking for more than the ceiling by hand gets the ceiling.
+      expect(open.at(OverclockPart.motor, 5000)['phase_current'], full['phase_current']);
+      expect(open.levelOf(MemoryImage(ChangeSet.fromDraft(b, full).applyTo(b.words))), OverclockLevel.full);
+    });
+
     test('an unusual tune is left alone, a wrong memory map is caught', () {
       Map<int, int> withValues(Map<String, double> v) {
         final w = Map.of(b.words);

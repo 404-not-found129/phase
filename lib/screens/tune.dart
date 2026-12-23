@@ -9,6 +9,7 @@ import '../core/limits_text.dart';
 import '../core/preset_text.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'overclock.dart';
 import 'preset_choice.dart';
 import 'review.dart';
 import 'setup.dart';
@@ -79,14 +80,15 @@ class TuneScreen extends StatelessWidget {
             actions: [Btn('Replace the old tune', dense: true, onPressed: () => TakeoverPage.open(context))],
           ),
         ),
+      Padding(padding: const EdgeInsets.only(top: 8), child: OverclockCard(app: app, locked: locked)),
       if (picks.isNotEmpty) ...[
-        SectionLabel('Picked for the ${app.bike!.kind.label}', top: 14),
+        SectionLabel('Picked for the ${app.bike!.kind.label}', top: 20),
         for (final p in picks) Padding(padding: const EdgeInsets.only(bottom: 8), child: _PresetCard(app: app, preset: p, locked: locked)),
         Text('Chosen for this type of bike and worked out from the settings on yours. They have not been test-ridden, so start gently.', style: T.small.copyWith(color: C.faint)),
       ],
       for (final g in PresetGroup.values) ...[
-        SectionLabel(g.title, top: g == PresetGroup.values.first && picks.isEmpty ? 14 : 20),
-        for (final p in presets.where((p) => p.group == g && !picks.contains(p)))
+        SectionLabel(g.title, top: 20),
+        for (final p in presets.where((p) => p.group == g && !picks.contains(p) && p.id != 'overclock'))
           Padding(padding: const EdgeInsets.only(bottom: 8), child: _PresetCard(app: app, preset: p, locked: locked)),
       ],
       const SectionLabel('Adjust by hand'),

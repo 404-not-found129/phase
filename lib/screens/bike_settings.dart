@@ -87,7 +87,7 @@ class BikeSettingsPage extends StatelessWidget {
               'Continuous discharge rating',
               b.limits.batteryContinuousA == null ? 'Not set' : '${fmtNum(b.limits.batteryContinuousA!, 0)} A',
               onTap: () async {
-                final v = await _askNumber(context, 'Continuous discharge rating', b.limits.batteryContinuousA, 'A',
+                final v = await askNumber(context, 'Continuous discharge rating', b.limits.batteryContinuousA, 'A',
                     'The current the pack\'s protection board allows continuously. It is on the pack label or in its specification. Leave empty if you do not know it.');
                 if (v != null) app.updateBike((x) => x.limits = withLimits(cont: () => v.value));
               },
@@ -97,7 +97,7 @@ class BikeSettingsPage extends StatelessWidget {
               b.limits.batteryChargeA == null ? 'Not set' : '${fmtNum(b.limits.batteryChargeA!, 0)} A',
               last: true,
               onTap: () async {
-                final v = await _askNumber(context, 'Largest charge current', b.limits.batteryChargeA, 'A',
+                final v = await askNumber(context, 'Largest charge current', b.limits.batteryChargeA, 'A',
                     'The most current the pack accepts while charging. Regen braking is kept under it. Leave empty if you do not know it.');
                 if (v != null) app.updateBike((x) => x.limits = withLimits(charge: () => v.value));
               },
@@ -195,7 +195,7 @@ class BikeSettingsPage extends StatelessWidget {
                   ? '${fmtNum(b.wheelCircumferenceM!, 3)} m'
                   : (auto == null ? 'Not set' : '${fmtNum(auto.wheelCircumferenceM, 3)} m  (from controller)'),
               onTap: () async {
-                final v = await _askNumber(context, 'Wheel circumference', b.wheelCircumferenceM, 'm',
+                final v = await askNumber(context, 'Wheel circumference', b.wheelCircumferenceM, 'm',
                     'Roll the bike one full turn of the rear wheel and measure the distance. Leave empty to use the tyre size stored in the controller.');
                 if (v != null) app.updateBike((x) => x.wheelCircumferenceM = v.value);
               },
@@ -204,7 +204,7 @@ class BikeSettingsPage extends StatelessWidget {
               'Motor turns per wheel turn',
               b.reduction != null ? fmtNum(b.reduction!, 2) : (auto == null ? 'Not set' : '${fmtNum(auto.reduction, 2)}  (from controller)'),
               onTap: () async {
-                final v = await _askNumber(context, 'Motor turns per wheel turn', b.reduction, '',
+                final v = await askNumber(context, 'Motor turns per wheel turn', b.reduction, '',
                     'Rear sprocket teeth divided by front sprocket teeth, times any gearbox ratio. Leave empty to use the value stored in the controller.');
                 if (v != null) app.updateBike((x) => x.reduction = v.value);
               },
@@ -256,7 +256,7 @@ class _Row extends StatelessWidget {
 }
 
 /// Null means cancelled; a result with a null value means "clear it".
-Future<({double? value})?> _askNumber(BuildContext context, String title, double? initial, String unit, String help) {
+Future<({double? value})?> askNumber(BuildContext context, String title, double? initial, String unit, String help) {
   final c = TextEditingController(text: initial == null ? '' : (initial == initial.roundToDouble() ? initial.round().toString() : initial.toString()));
   ({double? value})? parse() {
     final t = c.text.trim().replaceAll(',', '.');

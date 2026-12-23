@@ -9,6 +9,7 @@ export 'src/fields.dart';
 export 'src/firmware.dart';
 export 'src/frames.dart';
 export 'src/memory.dart';
+export 'src/overclock.dart';
 export 'src/policy.dart';
 export 'src/session.dart';
 export 'src/simulator.dart';
